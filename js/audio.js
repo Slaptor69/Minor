@@ -30,6 +30,7 @@ export function renderListening(root) {
       <div class="inline-actions">
         <a class="button primary" href="#quiz/listening">Перейти к тесту</a>
         <button type="button" class="button secondary" data-panel="transcript">Показать транскрипцию</button>
+        <a class="source" data-download download="Sports.mp3" hidden>Скачать MP3</a>
         <a class="source" href="${media.source}" target="_blank" rel="noopener noreferrer">Открыть источник</a>
       </div>
     </section>
@@ -46,11 +47,13 @@ export function renderListening(root) {
   const volume = root.querySelector('.audio-options input');
   const speed = root.querySelector('select');
   const status = root.querySelector('.audio-status');
+  const download = root.querySelector('[data-download]');
   const controls = [play, restart, seek, volume, speed];
   const original = status.textContent;
 
   function unavailable() {
     controls.forEach(control => { control.disabled = true; });
+    download.hidden = true;
     status.textContent = 'Запись недоступна на сайте. Подкаст и диалоги можно открыть у Russificate.';
   }
 
@@ -58,6 +61,7 @@ export function renderListening(root) {
     const duration = audio.duration;
     const available = Number.isFinite(duration) && duration > 0;
     controls.forEach(control => { control.disabled = !available; });
+    download.hidden = !available;
     seek.max = available ? duration : 0;
     seek.value = audio.currentTime;
     seek.setAttribute('aria-valuetext', time(audio.currentTime));
@@ -98,8 +102,10 @@ export function renderListening(root) {
   ['loadedmetadata', 'durationchange', 'timeupdate', 'seeked'].forEach(event => audio.addEventListener(event, synchronize));
   ['play', 'pause', 'ended'].forEach(event => audio.addEventListener(event, updatePlay));
   audio.addEventListener('error', unavailable);
-  if (media.audio) audio.src = media.audio;
-  else unavailable();
+  if (media.audio) {
+    download.href = media.audio;
+    audio.src = media.audio;
+  } else unavailable();
   return () => {
     audio.pause();
     audio.removeAttribute('src');

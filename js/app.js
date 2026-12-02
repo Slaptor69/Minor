@@ -224,7 +224,7 @@ function progress() {
     openWord(dialogBody, id, updateStats);
     dialog.addEventListener('close', () => {
       if (location.hash === '#progress') {
-        progress();
+        render();
         (main.querySelector(`[data-word="${id}"]`) || main.querySelector('.saved-words a')).focus();
       }
     }, { once: true });
@@ -235,8 +235,7 @@ function progress() {
     dialogBody.querySelector('#confirm-reset').onclick = () => {
       resetProgress();
       dialog.close();
-      updateStats();
-      progress();
+      render();
       main.focus();
       announce('Прогресс сброшен.');
     };
@@ -274,6 +273,14 @@ function render(focus = false) {
     save();
   }
   if (isQuiz) quiz(id); else views[section]();
+  if (!isQuiz && media.sports.headings[section]) {
+    const photo = document.createElement('div');
+    photo.className = 'page-photo';
+    photo.dataset.photo = section;
+    photo.setAttribute('aria-hidden', 'true');
+    main.querySelector('.page-heading').append(photo);
+    setImage(photo, media.sports.headings[section]);
+  }
   if (focus) {
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
@@ -289,7 +296,7 @@ themeButton.onclick = () => {
 
 document.querySelector('#settings').onclick = () => {
   showDialog(`<h2 id="dialog-title">Настройки</h2>
-    <label class="setting"><span><strong>Мемы после ответа</strong><small>Показывать изображения, если они доступны</small></span><input type="checkbox" data-setting="memes" ${state.memes ? 'checked' : ''}></label>
+    <label class="setting"><span><strong>Фотореакции в тестах</strong><small>Показывать фотографии рядом с результатом</small></span><input type="checkbox" data-setting="memes" ${state.memes ? 'checked' : ''}></label>
     <label class="setting"><span><strong>Анимации</strong><small>Переходы, реакции и конфетти</small></span><input type="checkbox" data-setting="motion" ${state.motion ? 'checked' : ''}></label>`);
   dialogBody.querySelectorAll('input').forEach(input => {
     input.onchange = () => {

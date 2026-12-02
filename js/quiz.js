@@ -45,6 +45,10 @@ export async function renderQuiz(root, id, changed, celebrated) {
   function result() {
     const correct = run.entries.filter(entry => entry.firstCorrect).length;
     const errors = questions.length - correct;
+    const positive = correct >= 3;
+    const photos = media.testResults[positive ? 'positive' : 'practice'];
+    const photo = photos[Math.floor((run.photoRoll ?? 0) * photos.length)];
+    const title = !errors ? 'Без ошибок!' : positive ? 'Хороший результат!' : 'Есть что потренировать';
     const mistakes = questions.flatMap((question, index) => {
       const entry = run.entries[index];
       if (entry.firstCorrect) return [];
@@ -54,10 +58,15 @@ export async function renderQuiz(root, id, changed, celebrated) {
         <p>Правильный ответ — ${escape(question.options[answer.correct])}.</p><p>${escape(answer.explanation)}</p></li>`];
     });
     root.innerHTML = `<section class="panel quiz-result">
-      ${badge('trophy', 'amber')}
-      <h2 tabindex="-1">${correct === questions.length ? 'Без ошибок!' : 'Тест завершён'}</h2>
-      <p>Результат по первым ответам в этом прохождении</p>
-      <div class="result-metrics"><span><strong>${correct} / ${questions.length}</strong>Верно</span><span><strong>${correct * 20}%</strong>Точность</span><span><strong>${errors}</strong>Ошибки</span></div>
+      <div class="result-overview">
+        <div class="result-summary">
+          ${badge(positive ? 'trophy' : 'target', positive ? 'amber' : 'blue')}
+          <h2 tabindex="-1">${title}</h2>
+          <p>Результат по первым ответам в этом прохождении</p>
+          <div class="result-metrics"><span><strong>${correct} / ${questions.length}</strong>Верно</span><span><strong>${correct * 20}%</strong>Точность</span><span><strong>${errors}</strong>Ошибки</span></div>
+        </div>
+        <div class="result-photo" aria-hidden="true"></div>
+      </div>
       <div class="celebration"></div>
       <div class="inline-actions result-actions">
         <button type="button" class="button primary" data-action="restart">${icon('restart')} Пройти ещё раз</button>
@@ -66,6 +75,7 @@ export async function renderQuiz(root, id, changed, celebrated) {
       </div>
       ${review ? `<ol class="mistakes">${mistakes.join('')}</ol>` : ''}
     </section>`;
+    setImage(root.querySelector('.result-photo'), { src: photo });
     if (celebration && state.memes) {
       setImage(root.querySelector('.celebration'), { src: celebration, alt: '' });
     }
@@ -164,6 +174,7 @@ export async function renderQuiz(root, id, changed, celebrated) {
         if (run.index === questions.length - 1) {
           const before = stats().tests.length;
           run.done = true;
+          run.photoRoll = Math.random();
           const score = run.entries.filter(item => item.firstCorrect).length;
           state.results[id] = { score, best: Math.max(score, state.results[id]?.best ?? 0) };
           if (before === 4 && stats().tests.length === 5) {

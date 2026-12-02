@@ -4,10 +4,26 @@ export const media = {
   source: 'https://learnrussianweb.net/russian-communication-sports/',
   transcript: '',
   sports: {
-    hero: null, // { src: './images/sports/hero.jpg', alt: 'Описание фотографии' }
+    hero: { src: './images/sports/hero-ronaldo.webp' },
     reading: {
-      // 2: { src: './images/sports/training.jpg', alt: 'Описание фотографии' }
+      2: { src: './images/sports/guler-on-field.webp', alt: 'Футболист на поле поднимает руку после игрового эпизода' },
+      3: { src: './images/sports/gym.webp', alt: 'Два спортсмена в тренажёрном зале' }
+    },
+    headings: {
+      dictionary: { src: './images/sports/bellingham-kit.webp' },
+      practice: { src: './images/sports/team-on-field.webp' },
+      progress: { src: './images/sports/bellingham-trophy.webp' }
     }
+  },
+  testResults: {
+    positive: [
+      './images/memes/correct/bellingham-celebrates.webp',
+      './images/memes/correct/ronaldo-celebrates.webp'
+    ],
+    practice: [
+      './images/memes/incorrect/ronaldo-rest.webp',
+      './images/memes/incorrect/bellingham-on-field.webp'
+    ]
   },
   memes: { correct: [], incorrect: [], celebration: [] }
 };
