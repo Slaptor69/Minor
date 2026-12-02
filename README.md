@@ -8,7 +8,7 @@
 
 ## Публикация через GitHub Pages
 
-В **Settings → Pages → Build and deployment** выберите **GitHub Actions**. Workflow [GitHub Pages](.github/workflows/pages.yml) проверяет подготовку файлов в pull request в ветку `master` и публикует сайт при каждом обновлении `master`, включая слияние pull request.
+В **Settings → Pages → Build and deployment** выберите **GitHub Actions**. Workflow [GitHub Pages](.github/workflows/pages.yml) проверяет подготовку файлов после отправки изменений в `task` и публикует сайт при каждом обновлении `master`, включая слияние pull request.
 
 Ход публикации виден во вкладке [Actions](https://github.com/Slaptor69/Minor/actions). Ссылка на сайт также указана в блоке **About** репозитория.
 
