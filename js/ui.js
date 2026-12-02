@@ -11,6 +11,7 @@ const paths = {
   bolt: '<path d="M13 2 4 14h7l-1 8 10-12h-8z"/>',
   trophy: '<path d="M7 3h10v7a5 5 0 0 1-10 0zm0 2H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 4v5m-4 1h8"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   chevron: '<path d="m9 6 6 6-6 6"/>',
   play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',

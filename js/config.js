@@ -10,7 +10,7 @@ export const media = {
       3: { src: './images/sports/gym.webp', alt: 'Два спортсмена в тренажёрном зале' }
     },
     headings: {
-      dictionary: { src: './images/sports/bellingham-kit.webp' },
+      dictionary: { src: './images/sports/ronaldo-bellingham.webp' },
       practice: { src: './images/sports/team-on-field.webp' },
       progress: { src: './images/sports/bellingham-trophy.webp' }
     }

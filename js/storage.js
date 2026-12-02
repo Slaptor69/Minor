@@ -1,6 +1,7 @@
 import { quizzes } from './config.js';
 
 const key = 'sport-b2';
+const personalWordsKey = 'sport-b2-personal-words';
 const defaults = () => ({
   theme: 'dark', memes: true, motion: true, fontSize: 1,
   saved: [], studied: [], first: {}, solved: {}, completed: {}, results: {}, runs: {},
@@ -30,6 +31,25 @@ export function toggleWord(list, id) {
     ? state[list].filter(word => word !== id)
     : [...state[list], id];
   save();
+}
+
+export function getPersonalWords() {
+  try {
+    const items = JSON.parse(localStorage.getItem(personalWordsKey) || '[]');
+    return Array.isArray(items) ? items : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addPersonalWord(term, definition) {
+  try {
+    const words = [{ term, definition }, ...getPersonalWords()];
+    localStorage.setItem(personalWordsKey, JSON.stringify(words));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function stats() {

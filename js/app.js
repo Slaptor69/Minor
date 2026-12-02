@@ -81,6 +81,7 @@ function showDialog(content) {
   dialogBody.onclick = null;
   dialogBody.innerHTML = content;
   dialog.showModal();
+  return dialogBody;
 }
 
 function reading() {
@@ -140,8 +141,8 @@ function reading() {
 }
 
 function dictionary() {
-  main.innerHTML = `${heading('Лексика · B2', 'Словарь', 'Вспомни значение слова, затем переверни карточку. Сохраняй полезную лексику и отмечай изученные слова.')}<div id="dictionary"></div>`;
-  renderDictionary(main.querySelector('#dictionary'), updateStats);
+  main.innerHTML = `${heading('Лексика · B2', 'Словарь', 'Вспомни значение слова, затем переверни карточку. Сохраняй полезную лексику и отмечай изученные слова.')}<div id="dictionary-content"></div>`;
+  renderDictionary(main.querySelector('#dictionary-content'), updateStats, showDialog);
 }
 
 function listening() {

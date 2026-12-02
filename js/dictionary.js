@@ -1,4 +1,4 @@
-import { state, toggleWord } from './storage.js';
+import { addPersonalWord, getPersonalWords, state, toggleWord } from './storage.js';
 import { escape, icon, announce } from './ui.js';
 
 // Порядок соответствует идентификаторам подсказок в тексте.
@@ -94,10 +94,11 @@ export function openWord(dialogBody, id, changed) {
   };
 }
 
-export function renderDictionary(root, changed) {
+export function renderDictionary(root, changed, openDialog) {
   const flipped = new Set();
   root.innerHTML = `<div class="dictionary-toolbar"><label class="search">${icon('search')}<input type="search" placeholder="Поиск по словарю" aria-label="Поиск по словарю"></label>
     <div class="subnav" role="group" aria-label="Фильтр словаря"><button data-filter="all" aria-pressed="true">Все слова</button><button data-filter="saved" aria-pressed="false">Личный словарь</button></div>
+    <button class="button primary" type="button" data-add-word>${icon('plus', 18)} Добавить слово</button>
     <strong id="study-count"></strong></div><div class="word-grid"></div>`;
   const input = root.querySelector('input');
   const grid = root.querySelector('.word-grid');
@@ -108,23 +109,61 @@ export function renderDictionary(root, changed) {
     const query = normalize(input.value.trim());
     const matches = words.filter(word => (filter === 'all' || state.saved.includes(word.id))
       && normalize(`${word.term} ${word.translation} ${word.definition}`).includes(query));
-    grid.innerHTML = matches.map(word => {
+    const personal = filter === 'saved' ? getPersonalWords().filter(word => normalize(`${word.term} ${word.definition}`).includes(query)) : [];
+    const personalCards = personal.map(word => `<article class="panel personal-word" tabindex="-1">
+      <p class="word-part">Моё слово</p><h2>${escape(word.term)}</h2><p class="personal-definition">${escape(word.definition)}</p></article>`);
+    const courseCards = matches.map(word => {
       const back = flipped.has(word.id);
       return `<article class="word-card panel"><button class="flip-card" type="button" data-flip="${word.id}" aria-pressed="${back}">
         <span class="word-part">${word.part}</span><strong>${word.term}</strong>
         ${back ? `<span class="translation" lang="en">${word.translation}</span><span>${word.definition}</span><em>${word.example}</em>` : ''}
         <span class="flip-hint">${icon('swap', 16)} ${back ? 'Скрыть перевод' : 'Показать перевод'}</span></button>
         <div class="inline-actions">${wordActions(word)}</div></article>`;
-    }).join('') || `<p class="panel empty">${query ? `По запросу «${escape(input.value.trim())}» ничего не найдено.` : 'Здесь появятся слова, которые ты сохранишь.'}</p>`;
+    });
+    grid.innerHTML = [...personalCards, ...courseCards].join('') || `<p class="panel empty">${query ? `По запросу «${escape(input.value.trim())}» ничего не найдено.` : 'Добавь своё слово или сохрани карточку из урока.'}</p>`;
+  }
+  function setFilter(value) {
+    filter = value;
+    root.querySelectorAll('[data-filter]').forEach(control => control.setAttribute('aria-pressed', control.dataset.filter === filter));
+    render();
+  }
+  function showWordForm() {
+    const body = openDialog(`<h2 id="dialog-title">Добавить слово</h2>
+      <form class="personal-word-form">
+        <label>Слово или выражение<input name="term" type="text" required maxlength="100" autofocus></label>
+        <label>Описание<textarea name="definition" required maxlength="1000" rows="4"></textarea></label>
+        <p class="form-error" role="alert"></p>
+        <button class="button primary" type="submit">Сохранить слово</button>
+      </form>`);
+    const form = body.querySelector('form');
+    form.onsubmit = event => {
+      event.preventDefault();
+      const { term, definition } = form.elements;
+      const error = form.querySelector('.form-error');
+      if (!term.value.trim() || !definition.value.trim()) {
+        error.textContent = 'Заполни слово и описание.';
+        (term.value.trim() ? definition : term).focus();
+        return;
+      }
+      if (!addPersonalWord(term.value.trim(), definition.value.trim())) {
+        error.textContent = 'Браузер не смог сохранить слово. Проверь доступ к хранилищу и попробуй ещё раз.';
+        return;
+      }
+      body.closest('dialog').close();
+      input.value = '';
+      setFilter('saved');
+      grid.querySelector('.personal-word')?.focus();
+      announce('Слово добавлено в личный словарь.');
+    };
   }
   input.addEventListener('input', render);
   root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
     if (button.dataset.filter) {
-      filter = button.dataset.filter;
-      root.querySelectorAll('[data-filter]').forEach(control => control.setAttribute('aria-pressed', control === button));
-      render();
+      setFilter(button.dataset.filter);
+    } else if (button.hasAttribute('data-add-word')) {
+      showWordForm();
     } else if (button.dataset.flip) {
       const id = Number(button.dataset.flip);
       if (flipped.has(id)) flipped.delete(id); else flipped.add(id);
