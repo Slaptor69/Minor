@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Интерактивный урок русского языка уровня B2 о спорте, выносливости и здоровье.">
+  <meta name="theme-color" content="#0b1120">
+  <title>Спорт без границ · Русский язык B2</title>
+  <script>
+    try {
+      if (JSON.parse(localStorage.getItem('sport-b2') || 'null')?.theme === 'light') {
+        document.documentElement.dataset.theme = 'light';
+      }
+    } catch {}
+  </script>
+  <link rel="icon" href="./images/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/styles.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <aside class="sidebar">
+    <a class="brand" href="#home">
+      <img src="./images/mark.svg" width="38" height="38" alt="">
+      <span>Спорт без границ<small>РУССКИЙ ЯЗЫК · B2</small></span>
+    </a>
+    <nav id="navigation" aria-label="Разделы урока"></nav>
+    <div class="sidebar-bottom">
+      <a class="mini-progress" href="#progress">
+        <span class="spread"><strong>Мой прогресс</strong><span id="side-percent">0%</span></span>
+        <progress id="side-progress" value="0" max="100" aria-label="Прогресс курса"></progress>
+        <span id="side-tests">0 из 5 тестов завершено</span>
+      </a>
+    </div>
+  </aside>
+  <div class="shell">
+    <header class="topbar">
+      <div class="top-inner">
+        <div class="breadcrumb"><span>Курс РКИ</span><span aria-hidden="true">/</span><strong id="current-page">Главная</strong></div>
+        <div class="top-actions">
+          <a class="points-pill" href="#progress" id="top-points" aria-label="Баллы и прогресс"></a>
+          <button type="button" class="icon-button" id="theme" aria-label="Включить светлую тему" title="Сменить тему"></button>
+          <button type="button" class="icon-button" id="settings" aria-label="Настройки" title="Настройки"></button>
+        </div>
+      </div>
+    </header>
+    <main class="content" id="main" tabindex="-1"></main>
+    <footer class="content footer">
+      <details>
+        <summary>Об учебном материале</summary>
+        <p>Сайт создан в рамках учебного задания по русскому языку как иностранному (РКИ), уровень B2.</p>
+        <p>Источник аудирования — Russificate, <a href="https://learnrussianweb.net/russian-communication-sports/" target="_blank" rel="noopener noreferrer" lang="en">Russian Communication. Sports</a>, 26 августа 2012 года.</p>
+      </details>
+      <span>Спорт без границ · РКИ B2</span>
+    </footer>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <form method="dialog" class="dialog-close"><button type="submit" class="icon-button" aria-label="Закрыть" id="close-dialog"></button></form>
+      <div id="dialog-body"></div>
+    </div>
+  </dialog>
+  <div class="sr-only" id="announcement" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">Включите JavaScript в браузере, чтобы открыть урок.</p></noscript>
+</body>
+</html>
